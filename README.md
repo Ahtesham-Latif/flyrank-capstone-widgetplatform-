@@ -70,7 +70,7 @@ Website Visitor
 
 This platform is developed to run consistently across any local or cloud-based environment using **Docker Compose**.
 
-> **Important:** The free Geo-IP providers do not require API keys for testing, but you must instantiate the `.env` file for the Docker containers to boot successfully.
+> **Important:** The free Geo-IP providers do not require API keys for testing. Create both environment files before starting Docker Compose.
 
 Typical workflow to boot the Capstone:
 
@@ -79,15 +79,21 @@ Typical workflow to boot the Capstone:
 git clone https://github.com/Ahtesham-Latif/flyrank-capstone-widgetplatform-.git
 cd flyrank-capstone-widgetplatform-
 
-# 2. Configure Environment variables
+# 2. Configure environment variables
 cp .env.example .env
+cp frontend/.env.example frontend/.env
 
-# 3. Boot the orchestrated platform (Nginx, Node, Postgres)
+# 3. Build and start the platform (Nginx, Node, Postgres)
 docker compose up -d --build
 
-# 4. Seed the Database with required schema migrations
-docker compose exec backend npm run migrate
+# 4. Check service status and backend startup/migration logs
+docker compose ps
+docker compose logs backend
 ```
+
+The Compose setup uses its local PostgreSQL service for the backend. The backend container applies pending migrations before starting: `init_schema.js` creates the base tables, then `init_schema_add_name_to_users.js` adds the `name` column to `users`. Knex records completed migrations, so later starts skip them; there is no need to run or move migrations manually.
+
+If running the backend directly on your machine instead of through Docker Compose, set `DATABASE_URL` to a valid PostgreSQL connection URL, or comment it out in `.env` to use SQLite.
 
 Once running, navigate to `http://localhost:8080` to access the React Control Plane and Sandbox.
 
