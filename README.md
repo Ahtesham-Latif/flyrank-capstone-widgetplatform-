@@ -70,6 +70,8 @@ Website Visitor
 
 This platform is developed to run consistently across any local or cloud-based environment using **Docker Compose**.
 
+A quick Codespaces setup guide is included below.
+
 > **Important:** The free Geo-IP providers do not require API keys for testing. Create both environment files before starting Docker Compose.
 
 Typical workflow to boot the Capstone:
