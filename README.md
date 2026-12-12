@@ -95,17 +95,38 @@ docker compose logs backend
 
 The Compose setup uses its local PostgreSQL service for the backend. The backend container applies pending migrations before starting: `init_schema.js` creates the base tables, then `init_schema_add_name_to_users.js` adds the `name` column to `users`. Knex records completed migrations, so later starts skip them; there is no need to run or move migrations manually.
 
-If running the backend directly on your machine instead of through Docker Compose, set `DATABASE_URL` to a valid PostgreSQL connection URL, or comment it out in `.env` to use SQLite.
+If running the backend directly on your machine instead of through Docker Compose, set `DATABASE_URL` to a valid PostgreSQL connection URL, or remove/comment out `DATABASE_URL` in the root `.env` file to use the SQLite fallback. Make sure `DATABASE_URL` is also unset in the shell environment, since an existing environment variable takes precedence over `.env`. With SQLite selected, run migrations with:
+
+```bash
+npm run migrate
+```
+
+SQLite stores its database at `src/database/app.db`. On Linux, if loading `sqlite3` fails with an error such as `GLIBC_2.38 not found`, rebuild its native module against the system libraries, then rerun the migrations:
+
+```bash
+npm rebuild sqlite3 --build-from-source
+npm run migrate
+```
+
+The rebuild requires local native build tools (including Python, `make`, and a C++ compiler). It applies to the current `node_modules` installation; repeat it after reinstalling dependencies if the same glibc error returns.
 
 Once running, navigate to `http://localhost:8080` to access the React Control Plane and Sandbox.
 
 ### Automated Testing
 
-Automated acceptance probes covering health checks, security boundaries, and payload validation are executed natively:
+Start the backend and frontend before running the HTTP smoke checks. They verify that `/health` returns a connected database status and that the frontend root serves the SignalLead HTML page:
 
 ```bash
-docker compose exec backend npm test
+npm run test:smoke
 ```
+
+The defaults are `http://localhost:3000` for the backend and `http://localhost:8080` for the Compose frontend. For the local Vite frontend, run:
+
+```bash
+FRONTEND_BASE_URL=http://localhost:5173 npm run test:smoke
+```
+
+Run `npm test` to include the isolated SQLite migration test as well. Set `API_BASE_URL` or `FRONTEND_BASE_URL` if your services use different addresses.
 
 ---
 
