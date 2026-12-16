@@ -20,11 +20,11 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "test": "node --test tests/sqlite-migrations.test.js tests/http-smoke.test.js",
+    "test": "node --test tests/sqlite-migrations.test.js tests/submission-validation.test.js tests/http-smoke.test.js",
     "test:smoke": "node --test tests/http-smoke.test.js",
     "start": "node server.js",
     "migrate": "knex migrate:latest --knexfile src/config/knexfile.js",
-    "dev": "node server.js"
+    "dev": "node server.js & npm run dev --prefix frontend"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

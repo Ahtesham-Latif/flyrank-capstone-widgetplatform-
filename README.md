@@ -126,7 +126,7 @@ The defaults are `http://localhost:3000` for the backend and `http://localhost:8
 FRONTEND_BASE_URL=http://localhost:5173 npm run test:smoke
 ```
 
-Run `npm test` to include the isolated SQLite migration test as well. Set `API_BASE_URL` or `FRONTEND_BASE_URL` if your services use different addresses.
+Run `npm test` to include the isolated SQLite migration and submission validation tests as well. The HTTP smoke checks in that command still require the backend and frontend to be running. Set `API_BASE_URL` or `FRONTEND_BASE_URL` if your services use different addresses.
 
 ---
 
